@@ -34,7 +34,7 @@ Code building should be done within docker. Here are the basics steps to getting
 
 3. Clone additional repositories from ros2 and ros2-java (repos taken from [https://github.com/ros2-java/ros2_java](https://github.com/ros2-java/ros2_java)):
     ```console
-    cd ./src
+    cd ./src-java
     vcs import < ros2_java_desktop.repos
     ```
 
