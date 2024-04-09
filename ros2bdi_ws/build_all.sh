@@ -41,14 +41,14 @@ source ./install/setup.bash
 colcon build --symlink-install --packages-select ros2_bdi_interfaces 2>&1 | tee ./ros2_bdi_interfaces.build.log
 # rm -rf .
 
-# ---- from src/JavaFF ------------------------
-source ./install/setup.bash
-colcon build --symlink-install --packages-select JavaFF --event-handlers console_direct+ 2>&1 | tee ./javaff.build.log # depends on: rcljava plansys2_msgs lifecycle_msgs example_interfaces javaff_interfaces ros2_bdi_interfaces
-
 # ---- from src/javaff_interfaces -------------
 source ./install/setup.bash
 colcon build --symlink-install --packages-select javaff_interfaces 2>&1 | tee ./javaff_interfaces.build.log # depends on plansys2_msgs ros2_bdi_interfaces
 # ros2_bdi_core and ros2_bdi_on_litter_world depend on javaff_interfaces
+
+# ---- from src/JavaFF ------------------------
+source ./install/setup.bash
+colcon build --symlink-install --packages-select JavaFF --event-handlers console_direct+ 2>&1 | tee ./javaff.build.log # depends on: rcljava plansys2_msgs lifecycle_msgs example_interfaces javaff_interfaces ros2_bdi_interfaces
 
 # ---- from src/ROS2-BDI ----------------------
 source ./install/setup.bash

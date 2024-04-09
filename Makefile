@@ -4,6 +4,12 @@
 
 
 
+ifeq ($(shell uname),Darwin) # Darwin on Mac, Linux on Linux
+    DISPLAYENV = DISPLAY=host.docker.internal:0
+else
+	DISPLAYENV = DISPLAY
+endif
+
 args = $(filter-out $@,$(MAKECMDGOALS))
 args_CMD = $(if $(strip $(args)),$(args),$(CMD))
 
@@ -24,7 +30,7 @@ RUN = docker run \
 	-e "USERNAME=root" \
 	-v /tmp/.X11-unix/:/tmp/.X11-unix/ \
 	-v ${HOME}/.Xauthority:/root/.Xauthority:rw \
-	-e "DISPLAY=host.docker.internal:0" \
+	-e ${DISPLAYENV} \
 	--rm -it \
 	--name ros2bdi-build-env \
 	ros2bdi-build-env \

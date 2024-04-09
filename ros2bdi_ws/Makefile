@@ -44,7 +44,7 @@ run-all: ## Run all.
 
 .PHONY: run-javaff
 run-javaff: ## Run ros2 run javaff javaff_nodes
-	/root/ros2bdi_ws/install/JavaFF/lib/javaff/javaff_nodes ! ! ! d e b u g = T r u e ! ! ! @ @ @ m i n _ c o m m i t _ s t e p s = 1 @ @ @ $ $ $ s i m _ t o _ n = i n f $ $ $ ? ? ? / r o o t / r o s 2 b d i _ w s / i n s t a l l / r o s 2 _ b d i _ o n _ l i t t e r _ w o r l d / s h a r e / r o s 2 _ b d i _ o n _ l i t t e r _ w o r l d / p d d l / r e c y c l i n g - a g e n t - d o m a i n . p d d l ? ? ? --ros-args -r __node:=javaff_nodes -r __ns:=/plastic_agent
+	/root/ros2bdi_ws/install/JavaFF/lib/JavaFF/javaff_nodes ! ! ! d e b u g = T r u e ! ! ! @ @ @ m i n _ c o m m i t _ s t e p s = 1 @ @ @ $ $ $ s i m _ t o _ n = i n f $ $ $ ? ? ? / r o o t / r o s 2 b d i _ w s / i n s t a l l / r o s 2 _ b d i _ o n _ l i t t e r _ w o r l d / s h a r e / r o s 2 _ b d i _ o n _ l i t t e r _ w o r l d / p d d l / r e c y c l i n g - a g e n t - d o m a i n . p d d l ? ? ? --ros-args -r __node:=javaff_nodes -r __ns:=/plastic_agent
 	
 .PHONY: run-plastic
 run-plastic: ## Run plastic.
