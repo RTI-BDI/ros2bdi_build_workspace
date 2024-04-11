@@ -57,3 +57,11 @@ run-paper: ## Run paper.
 .PHONY: run-litter
 run-litter: ## Run litter.
 	ros2 run litter_world litter_world_ros2_controller --ros-args -p init_world:=./src/ROS2-BDI/simulations/litter_world/init/c_7x7.json -p upd_interval:=1600 -p show_agent_view:=plastic_agent -p world_size_px:=400
+
+.PHONY: right
+right: ## move plastic agent right.
+	ros2 action send_goal /cmd_plastic_agent_move litter_world_interfaces/action/CmdPose "{cmd: {x: 0, y: 1} }"
+
+.PHONY: down
+down: ## move plastic agent down.
+	ros2 action send_goal /cmd_plastic_agent_move litter_world_interfaces/action/CmdPose "{cmd: {x: 1, y: 0} }"
