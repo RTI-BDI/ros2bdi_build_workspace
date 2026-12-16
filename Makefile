@@ -43,7 +43,7 @@ STREAM_PORT ?= 1235
 # Address used to print the viewer URL to be used from another machine: the FQDN if the host
 # has one, otherwise its first IP address. Set it in local.mk if a domain name should be used
 # instead (e.g. STREAM_HOST := myserver.example.org).
-STREAM_HOST ?= $(shell h=$$(hostname -f 2>/dev/null); case $$h in *.*) echo $$h;; *) hostname -I 2>/dev/null | awk '{print $$1}';; esac)
+STREAM_HOST ?= $(shell hostname -I 2>/dev/null | awk '{print $$1}')
 STREAM_URL = http://$(STREAM_HOST):$(STREAM_PORT)/index.html
 
 RUN_STREAM = docker run \
