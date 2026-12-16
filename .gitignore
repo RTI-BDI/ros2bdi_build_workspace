@@ -57,6 +57,7 @@ CATKIN_IGNORE
 .vscode/
 
 log_dependencies.txt
+local.mk
 
 tmp/
 build/

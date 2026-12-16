@@ -88,7 +88,39 @@ RUN apt-get update && apt-get install -y -qq \
     ros-$ROS_DISTRO-behaviortree-cpp-v3 \
     ros-$ROS_DISTRO-performance-test-fixture \
     ros-$ROS_DISTRO-test-interface-files \
+    ros-$ROS_DISTRO-rclcpp-cascade-lifecycle \
+    ros-$ROS_DISTRO-test-msgs \
+    ros-$ROS_DISTRO-rqt-gui \
+    ros-$ROS_DISTRO-rqt-gui-cpp \
+    ros-$ROS_DISTRO-qt-gui-cpp \
+    libreadline-dev \
     ros-humble-popf
+
+# ---------------- Webots in docker (for the browser streaming workflow) ----------------
+# Webots R2025a is the version of the libController shipped with ros-humble-webots-ros2
+# (installed above from apt): with any other version Webots warns about a version mismatch.
+# No GPU and no screen are needed: it runs on a virtual display (Xvfb) with software
+# rendering and can stream the 3D scene to a web browser (WEBOTS_STREAM=1, see README).
+ARG WEBOTS_VERSION=R2025a
+ENV WEBOTS_HOME=/usr/local/webots
+ENV PATH=${WEBOTS_HOME}:${PATH}
+ENV USER=root
+ENV QTWEBENGINE_DISABLE_SANDBOX=1
+RUN apt-get update && apt-get install -y -qq wget bzip2 xvfb libxcb-cursor0 && \
+    wget -q https://github.com/cyberbotics/webots/releases/download/${WEBOTS_VERSION}/webots-${WEBOTS_VERSION}-x86-64.tar.bz2 -O /tmp/webots.tar.bz2 && \
+    tar xjf /tmp/webots.tar.bz2 -C /usr/local/ && rm /tmp/webots.tar.bz2 && \
+    wget -q https://raw.githubusercontent.com/cyberbotics/webots/${WEBOTS_VERSION}/scripts/install/linux_runtime_dependencies.sh -O /tmp/webots_runtime_dependencies.sh && \
+    chmod +x /tmp/webots_runtime_dependencies.sh && /tmp/webots_runtime_dependencies.sh && rm /tmp/webots_runtime_dependencies.sh && \
+    rm -rf /var/lib/apt/lists/*
+# Streaming viewer page: pre-fill "Connect to" with the address the page is opened from,
+# so that it works from other machines without having to replace "localhost" by hand.
+RUN sed -i "/ipInput = document.getElementById('IP-input');/a ipInput.value = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;" \
+    ${WEBOTS_HOME}/resources/web/streaming_viewer/setup_viewer.js
+# Helper to run Webots (or any GUI program) on a virtual display inside the container
+COPY scripts/run_headless.sh /usr/local/bin/run-headless
+RUN chmod +x /usr/local/bin/run-headless
+# rosdep cache, used by the "rosdep install" step of the workspaces' build.sh
+RUN rosdep update
 
 
 

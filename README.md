@@ -3,6 +3,30 @@
 
 This repository can be used to setup a building and runnning environment based on docker.
 
+## Browser streaming (headless Webots)
+
+After initializing the submodules, build the image with `make docker-build` and
+build the PlanSys2 and ROS2-BDI workspaces using the instructions below. Then
+start the world and agents in one container:
+
+```sh
+make run-all-stream
+```
+
+Open `http://bears2.disi.unitn.it:1235/index.html` from a browser that can
+reach this machine. The viewer fills in the WebSocket address automatically;
+select W3D and click Connect. The browser also needs access to Cyberbotics and
+GitHub for viewer resources and world textures. Alternatively, start only the
+world with `make run-world-stream`, then use `make run-carrier_a`,
+`make run-carrier_b`, `make run-carrier_c`, and `make run-gripper_a` in
+separate terminals.
+
+Set `STREAM_PORT` to choose another port, or set `STREAM_HOST` to change the
+printed address. Machine-specific defaults can be placed in the ignored
+`local.mk` file. This HTTP/WebSocket endpoint has no authentication or TLS:
+restrict access to trusted networks or use a secure tunnel. The existing
+`run-world` and `run-all` targets retain the external Webots workflow.
+
 Git submodule is used to reference external repositories https://github.com/RTI-BDI/ROS2-BDI and https://github.com/RTI-BDI/ros2_planning_system.
 
 Code building can be done on docker, while changes to source code should be done on local machine and then committed directly to the referenced source repositories.
