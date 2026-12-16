@@ -53,13 +53,16 @@ PAGE = """<!doctype html>
 <html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>ROS2-BDI — Webots</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;font:15px system-ui;background:#111827;color:#e5e7eb}
 header{padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 h1{font-size:19px;margin:0 auto 0 0}button{padding:8px 14px;cursor:pointer}
-main{display:grid;grid-template-columns:2fr 1fr;height:calc(100vh - 65px);gap:8px;padding:0 8px}
-iframe{width:100%;height:100%;border:0;background:white}
-section{min-width:0;display:flex;flex-direction:column}pre{overflow:auto;flex:1;background:#030712;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:850px){main{grid-template-columns:1fr;height:auto}iframe{height:60vh}pre{height:35vh}}
+body{height:100dvh;display:flex;flex-direction:column}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0;gap:8px;padding:0 8px 8px}
+iframe{width:100%;height:100%;min-height:0;border:0;background:white}
+section{min-width:0;min-height:0;display:flex;flex-direction:column}
+pre{min-height:0;overflow:auto;flex:1;margin:8px 0 0;background:#030712;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:850px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,3fr) minmax(0,2fr)}}
 </style>
 <header><h1>ROS2-BDI · Webots</h1><span id="state">Caricamento…</span>
 <button onclick="action('start')">Avvia</button><button onclick="action('stop')">Ferma</button>
