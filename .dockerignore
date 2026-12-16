@@ -1,0 +1,8 @@
+.git
+**/.git
+**/build
+**/install
+**/log
+**/__pycache__
+tmp
+local.mk

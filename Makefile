@@ -189,6 +189,14 @@ run-world-stream: ## Run the world with Webots headless in docker, streamed to a
 stream-dashboard: ## Serve the public streaming dashboard and demo controls.
 	@STREAM_PORT=$(STREAM_PORT) python3 scripts/stream_dashboard.py
 
+.PHONY: runtime-build
+runtime-build: ## Build the standalone runtime image (requires ros2bdi-build-env).
+	docker build -f DockerfileRuntime -t ros2bdi-runtime:dev .
+
+.PHONY: runtime-dashboard
+runtime-dashboard: ## Serve the public dashboard for the standalone runtime image.
+	@BDI_RUNTIME=1 STREAM_PORT=$(STREAM_PORT) python3 scripts/stream_dashboard.py
+
 .PHONY: run-all-stream
 run-all-stream: ## Run world (streamed to a browser) and all the agents, all in one container.
 	@if [ "$(IF_CONTAINER_RUNS)" = "true" ]; then \

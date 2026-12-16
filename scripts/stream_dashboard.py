@@ -9,8 +9,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-NAME = "ros2bdi-build-env"
-IMAGE = "ros2bdi-build-env"
+RUNTIME = os.environ.get("BDI_RUNTIME", "0") == "1"
+NAME = "ros2bdi-runtime" if RUNTIME else "ros2bdi-build-env"
+IMAGE = "ros2bdi-runtime:dev" if RUNTIME else "ros2bdi-build-env"
 STREAM_PORT = int(os.environ.get("STREAM_PORT", "1235"))
 PORT = int(os.environ.get("DASHBOARD_PORT", "1236"))
 LOCK = threading.Lock()
@@ -35,6 +36,15 @@ def running():
 def start():
     if running():
         return "La demo è già attiva."
+    if RUNTIME:
+        result = docker(
+            "run", "-d", "--rm", "--name", NAME, "--shm-size=2g",
+            "-p", f"{STREAM_PORT}:{STREAM_PORT}",
+            "-e", f"WEBOTS_STREAM_PORT={STREAM_PORT}", IMAGE,
+        )
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip())
+        return "Demo avviata; gli agenti partono gradualmente."
     result = docker(
         "run", "-d", "--rm", "--name", NAME, "--shm-size=4g",
         "-v", f"{ROOT / 'ros2bdi_ws'}:/root/ros2bdi_ws",

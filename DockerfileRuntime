@@ -1,0 +1,40 @@
+# Build the existing development image first: docker build -t ros2bdi-build-env -f DockerfileBuildEnv .
+FROM ros2bdi-build-env AS builder
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY plansys2_ws/src/ros2_planning_system /root/plansys2_ws/src/ros2_planning_system
+COPY ros2bdi_ws/src/ROS2-BDI /root/ros2bdi_ws/src/ROS2-BDI
+RUN source /opt/ros/humble/setup.bash && cd /root/plansys2_ws && \
+    colcon build --parallel-workers 2 --packages-up-to plansys2_bringup plansys2_popf_plan_solver \
+      --cmake-args -DBUILD_TESTING=OFF
+RUN source /root/plansys2_ws/install/setup.bash && cd /root/ros2bdi_ws && \
+    colcon build --parallel-workers 2 --packages-up-to ros2_bdi_skills \
+      --cmake-args -DBUILD_TESTING=OFF && \
+    source install/setup.bash && \
+    colcon build --parallel-workers 2 --packages-up-to ros2_bdi_tests ros2_bdi_on_webots webots_ros2_simulations \
+      --cmake-args -DBUILD_TESTING=OFF
+
+FROM ros:humble-ros-base AS runtime
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-humble-webots-ros2-driver ros-humble-popf \
+    ros-humble-behaviortree-cpp-v3 ros-humble-rclcpp-cascade-lifecycle \
+    ros-humble-launch-ros ros-humble-lifecycle-msgs ros-humble-example-interfaces \
+    xvfb libxcb-cursor0 libgl1-mesa-dri libgl1-mesa-glx libglu1-mesa \
+    libegl1 libxkbcommon-x11-0 libxcb-keysyms1 libxcb-image0 \
+    libxcb-icccm4 libxcb-randr0 libxcb-render-util0 libxcb-xinerama0 \
+    libxcb-xfixes0 libxcb-shape0 libxcb-sync1 libxcb-shm0 \
+    libnss3 libasound2 libpulse0 libsndio7.0 libavcodec58 libavformat58 libavutil56 \
+    libswscale5 libqt5core5a libboost-system1.74.0 libboost-filesystem1.74.0 \
+    libzmq5 libdw1 libreadline8 libyaml-cpp0.7 && rm -rf /var/lib/apt/lists/*
+COPY --from=builder /usr/local/webots /usr/local/webots
+COPY --from=builder /root/plansys2_ws/install /root/plansys2_ws/install
+COPY --from=builder /root/ros2bdi_ws/install /root/ros2bdi_ws/install
+COPY scripts/run_headless.sh /usr/local/bin/run-headless
+COPY scripts/runtime_entrypoint.sh /runtime_entrypoint.sh
+COPY scripts/runtime_demo.sh /runtime_demo.sh
+RUN chmod +x /usr/local/bin/run-headless /runtime_entrypoint.sh /runtime_demo.sh
+ENV WEBOTS_HOME=/usr/local/webots PATH=/usr/local/webots:$PATH USER=root \
+    QTWEBENGINE_DISABLE_SANDBOX=1 WEBOTS_STREAM=1 WEBOTS_STREAM_PORT=1235
+ENTRYPOINT ["/runtime_entrypoint.sh"]
+CMD ["/runtime_demo.sh"]

@@ -34,6 +34,39 @@ has **no authentication or TLS**: anyone who can reach it can control the
 demo and read its logs. Run it only on a trusted network. Override its port
 with `DASHBOARD_PORT`, and use the same `STREAM_PORT` as the demo.
 
+### Standalone runtime image
+
+The separate multi-stage image compiles the offline workspace without
+`--symlink-install` and copies its installed packages into a smaller runtime
+image. Initialize the ROS2-BDI and PlanSys2 submodules first, and build the
+development builder image with `make docker-build`. Then run:
+
+```sh
+make runtime-build
+make runtime-dashboard
+```
+
+Open the dashboard on port 1236 and use **Avvia** to start the runtime
+container. Stop the development dashboard first if it already uses that
+port; stop the development demo if it already uses port 1235. Alternatively,
+set `DASHBOARD_PORT` and `STREAM_PORT` to free ports. The runtime dashboard has
+the same security limitations as the development dashboard: it is public,
+unauthenticated, and can control the demo.
+
+To run without the dashboard:
+
+```sh
+docker run --rm --name ros2bdi-runtime --shm-size=2g -p 1235:1235 ros2bdi-runtime:dev
+```
+
+The image includes Webots, ROS runtime dependencies, and the offline BDI
+packages. The image build depends on the local `ros2bdi-build-env` image and
+the checked-out submodule contents, so build it again after changing either.
+The image size does not represent its running memory requirement.
+The current runtime is experimental: the official ROS base and ROS package
+dependencies still install development tools, including gcc and colcon. It
+does not yet meet the goal of a development-tool-free production image.
+
 Git submodule is used to reference external repositories https://github.com/RTI-BDI/ROS2-BDI and https://github.com/RTI-BDI/ros2_planning_system.
 
 Code building can be done on docker, while changes to source code should be done on local machine and then committed directly to the referenced source repositories.
