@@ -185,6 +185,10 @@ docker-login-stream: ## Start (or login into) the container running Webots in do
 run-world-stream: ## Run the world with Webots headless in docker, streamed to a browser (then run-carrier_a, ...).
 	@make docker-login-stream CMD="run-headless ros2 launch webots_ros2_simulations blocks_world.launch.py;"
 
+.PHONY: stream-dashboard
+stream-dashboard: ## Serve the public streaming dashboard and demo controls.
+	@STREAM_PORT=$(STREAM_PORT) python3 scripts/stream_dashboard.py
+
 .PHONY: run-all-stream
 run-all-stream: ## Run world (streamed to a browser) and all the agents, all in one container.
 	@if [ "$(IF_CONTAINER_RUNS)" = "true" ]; then \

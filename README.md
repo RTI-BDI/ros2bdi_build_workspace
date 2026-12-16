@@ -27,6 +27,13 @@ printed address. Machine-specific defaults can be placed in the ignored
 restrict access to trusted networks or use a secure tunnel. The existing
 `run-world` and `run-all` targets retain the external Webots workflow.
 
+For the browser control panel, run `make stream-dashboard` on the Docker host
+and open `http://bears2.disi.unitn.it:1236/`. It displays recent container
+logs and allows starting, stopping, and restarting the demo. This dashboard
+has **no authentication or TLS**: anyone who can reach it can control the
+demo and read its logs. Run it only on a trusted network. Override its port
+with `DASHBOARD_PORT`, and use the same `STREAM_PORT` as the demo.
+
 Git submodule is used to reference external repositories https://github.com/RTI-BDI/ROS2-BDI and https://github.com/RTI-BDI/ros2_planning_system.
 
 Code building can be done on docker, while changes to source code should be done on local machine and then committed directly to the referenced source repositories.
